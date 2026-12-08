@@ -125,7 +125,34 @@ doc_events = {
     },
     "Quotation": {
         "before_save": "farben_quoting.api.autofill_quotation_title"
-    }
+    },
+    "Project": {
+        "validate": "farben_quoting.overrides.project_costing.update_project_task_costing",
+    },
+    "Timesheet": {
+        "on_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_cancel": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+    },
+    "Purchase Invoice": {
+        "on_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_cancel": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+    },
+    "Sales Invoice": {
+        "on_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_cancel": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+    },
+    "Sales Order": {
+        "on_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_cancel": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+    },
+    "Stock Entry": {
+        "on_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_cancel": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+    },
+    "Expense Claim": {
+        "on_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_cancel": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+    }    
 }
 
 

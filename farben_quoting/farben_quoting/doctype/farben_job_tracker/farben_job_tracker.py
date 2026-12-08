@@ -54,7 +54,7 @@ class FarbenJobTracker(Document):
 		time_obj = datetime.strptime(time_str, "%I:%M %p").time() # %I is 12-hour clock, %M is minutes, %p is AM/PM
 		end_datetime = datetime.combine(date_worked, time_obj)
   
-		timesheet.append("time_logs", {
+		time_log_entry = {
 			"activity_type": self.activity_type or "Painting",
 			"from_time": start_datetime,
 			"to_time": end_datetime,
@@ -64,8 +64,13 @@ class FarbenJobTracker(Document):
 			"custom_travel": self.travel,
 			"custom_meal": self.meal,
 			"description": f"Automated entry for {self.name}"
-		})
+		}
 
+		if self.get("task"):
+			time_log_entry["task"] = self.task
+
+		timesheet.append("time_logs", time_log_entry)
+  
 		# 3. Save the Timesheet
 		if new_timesheet:
 			timesheet.insert(ignore_permissions=True)
