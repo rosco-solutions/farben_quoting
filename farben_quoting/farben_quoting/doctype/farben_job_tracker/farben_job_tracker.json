@@ -12,6 +12,7 @@
   "entry_type",
   "project",
   "project_name",
+  "task",
   "customer",
   "activity_type",
   "activity_type_name",
@@ -235,13 +236,22 @@
    "fieldtype": "Data",
    "label": "Activity Type",
    "read_only": 1
+  },
+  {
+   "description": "You must select a task for this project.",
+   "fieldname": "task",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Task",
+   "options": "Task"
   }
  ],
  "hide_toolbar": 1,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
+ "link_display_mode": "Search",
  "links": [],
- "modified": "2026-09-18 16:41:06.681551",
+ "modified": "2026-12-08 14:26:13.821841",
  "modified_by": "Administrator",
  "module": "Farben Quoting",
  "name": "Farben Job Tracker",
