@@ -1,5 +1,6 @@
 import frappe
 from frappe.utils import flt
+from frappe.query_builder.functions import Sum
 
 
 def update_project_task_costing(doc, method=None):
@@ -21,20 +22,63 @@ def update_project_task_costing(doc, method=None):
 
 	# Helper to sum a field grouped by a task column on submitted docs
 	def get_grouped_sum(doctype, task_field, amount_field, extra_filters=None):
-		if not frappe.db.has_column(doctype, task_field):
+		child = frappe.qb.DocType(doctype)
+		parent_doctype = doctype[:-5] if doctype.endswith(" Item") else None
+		parent = frappe.qb.DocType(parent_doctype) if parent_doctype else None
+
+		# 1. Determine whether task_field lives on the child or parent table
+		if frappe.db.has_column(doctype, task_field):
+			task_col = child[task_field]
+			need_parent = False
+		elif parent_doctype and frappe.db.has_column(parent_doctype, task_field):
+			task_col = parent[task_field]
+			need_parent = True
+		else:
 			return {}
 
-		filters = {"project": project.name, "docstatus": 1, task_field: ["is", "set"]}
-		if extra_filters:
-			filters.update(extra_filters)
+		# 2. Determine whether project lives on the child or parent table
+		if frappe.db.has_column(doctype, "project"):
+			project_col = child.project
+		elif parent_doctype and frappe.db.has_column(parent_doctype, "project"):
+			project_col = parent.project
+			need_parent = True
+		else:
+			return {}
 
-		rows = frappe.get_all(
-			doctype,
-			filters=filters,
-			fields=[f"{task_field} as task", f"sum({amount_field}) as total"],
-			group_by=task_field,
+		# 3. Build the query with a parent join if required
+		query = frappe.qb.from_(child)
+		if need_parent:
+			query = query.join(parent).on(child.parent == parent.name)
+
+		query = (
+			query.select(task_col.as_("task"), Sum(child[amount_field]).as_("total"))
+			.where(
+				(project_col == project.name)
+				& (child.docstatus == 1)
+				& (task_col.isnotnull())
+				& (task_col != "")
+			)
+			.groupby(task_col)
 		)
+
+		# Apply any extra_filters dynamically to child or parent
+		if extra_filters:
+			for field, val in extra_filters.items():
+				target_table = child if frappe.db.has_column(doctype, field) else parent
+				if isinstance(val, (list, tuple)) and len(val) == 2:
+					op, filter_val = val
+					if op == "!=":
+						query = query.where(target_table[field] != filter_val)
+					elif op == "in":
+						query = query.where(target_table[field].isin(filter_val))
+					elif op == "not in":
+						query = query.where(target_table[field].notin(filter_val))
+				else:
+					query = query.where(target_table[field] == val)
+
+		rows = query.run(as_dict=True)
 		return {r.task: flt(r.total) for r in rows if r.task}
+
 
 	# 1. Timesheet Costs & Billable Amounts (native `task` field on Timesheet Detail)
 	ts_rows = frappe.db.sql(
@@ -90,7 +134,7 @@ def update_project_task_costing(doc, method=None):
 	sales_map = get_grouped_sum("Sales Order Item", "custom_task", "base_net_amount")
 
 	# Rebuild child table rows
-	project.set("custom_task_costing", [])
+	project.set("custom_task_costing_breakdown", [])
 
 	for t in tasks:
 		task_id = t.name
@@ -106,7 +150,7 @@ def update_project_task_costing(doc, method=None):
 		gross_margin = billed_amt - total_cost
 
 		project.append(
-			"custom_task_costing",
+			"custom_task_costing_breakdown",
 			{
 				"task": task_id,
 				"task_subject": t.subject,
