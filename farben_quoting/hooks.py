@@ -135,10 +135,12 @@ doc_events = {
     },
     "Purchase Invoice": {
         "on_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_update_after_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
         "on_cancel": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
     },
     "Sales Invoice": {
         "on_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_update_after_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
         "on_cancel": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
     },
     "Sales Order": {
