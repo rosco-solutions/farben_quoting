@@ -19,7 +19,22 @@ frappe.ui.form.on("Farben Job Tracker", {
         });
     },
 
+    setup(frm) {
+        frm.set_query("task", function(doc) {
+            if (doc.project) {
+                return {
+                    filters: {
+                        project: doc.project
+                    }
+                };
+            }
+        });
+    },    
+
     refresh: function(frm) {
+        // Manage Task field
+        toggle_task_field(frm);
+
         // Toggle visibility: Hide 'project' field if docstatus is 1 (Submitted)
         // This will show the field if docstatus is 0 (Draft) and hide it if 1 (Submitted)
         frm.toggle_display('project', frm.doc.docstatus === 0);
@@ -136,6 +151,12 @@ frappe.ui.form.on("Farben Job Tracker", {
         calculate_duration(frm);
     },
     project: function(frm) {
+        // Clear existing task whenever project changes
+        if (frm.doc.task) {
+            frm.set_value("task", null);
+        }
+        toggle_task_field(frm);
+
         if (frm.doc.project) {
             // Fetch project_name and customer using get_list to bypass get_value read restriction
             frappe.db.get_list('Project', {
@@ -206,3 +227,26 @@ function calculate_duration(frm) {
         }
     }
 }
+
+function toggle_task_field(frm) {
+    if (!frm.doc.project) {
+        frm.set_df_property("task", "hidden", 1);
+        frm.set_df_property("task", "reqd", 0);
+        if (frm.doc.task) {
+            frm.set_value("task", null);
+        }
+        return;
+    }
+
+    // Check if the selected project has any Tasks assigned to it
+    frappe.db.count("Task", { filters: { project: frm.doc.project } }).then(count => {
+        let has_tasks = count > 0;
+
+        frm.set_df_property("task", "hidden", has_tasks ? 0 : 1);
+        frm.set_df_property("task", "reqd", has_tasks ? 1 : 0);
+
+        if (!has_tasks && frm.doc.task) {
+            frm.set_value("task", null);
+        }
+    });
+}    

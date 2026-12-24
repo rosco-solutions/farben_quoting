@@ -41,7 +41,10 @@ app_include_css = "/assets/farben_quoting/css/farben_quoting.css"
 # include js in doctype views
 doctype_js = {
     "Quotation" : "public/js/quotation.js",
-    "Timesheet": "public/js/timesheet.js"
+    "Timesheet": "public/js/timesheet.js",
+    "Purchase Invoice": "public/js/purchase_invoice.js",
+    "Sales Invoice": "public/js/sales_invoice.js",
+    "Sales Order": "public/js/sales_order.js"
 }
 # doctype_list_js = {"Quotes" : "public/js/quotes_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -122,7 +125,35 @@ doc_events = {
     },
     "Quotation": {
         "before_save": "farben_quoting.api.autofill_quotation_title"
-    }
+    },
+    "Project": {
+        "validate": "farben_quoting.overrides.project_costing.update_project_task_costing",
+    },
+    "Timesheet": {
+        "on_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_cancel": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+    },
+    "Purchase Invoice": {
+        "on_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_cancel": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+    },
+    "Sales Invoice": {
+        "on_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_cancel": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+    },
+    "Sales Order": {
+        "on_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_update_after_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_cancel": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+    },
+    "Stock Entry": {
+        "on_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_cancel": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+    },
+    "Expense Claim": {
+        "on_submit": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+        "on_cancel": "farben_quoting.overrides.project_costing.sync_project_from_transaction",
+    }    
 }
 
 
@@ -212,8 +243,8 @@ fixtures = ["Help",
             {"dt": "Role", "filters": [["name", "like", "%Farben%"]]},
     		{"dt": "Workspace", "filters": [["module", "=", "Farben Quoting"]]},
     		{"dt": "Workspace Sidebar"},
-    		{"dt": "Desktop Icon"}
-      # might need to add print formats here
+    		{"dt": "Desktop Icon"},
+            {"dt": "Property Setter", "filters": [["doc_type", "=", "Task"], ["property", "in", ["title_field", "show_title_field_in_link", "search_fields"]]]}      # might need to add print formats here
 		]
 
 # add_to_apps_screen = [
