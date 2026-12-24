@@ -8,15 +8,13 @@
  "engine": "InnoDB",
  "field_order": [
   "task",
-  "estimated_costing",
+  "gross_margin",
   "total_costing_amount",
-  "total_purchase_cost",
-  "total_consumed_material_cost",
-  "total_expense_claim",
   "total_billable_amount",
-  "total_billed_amount",
+  "total_purchase_cost",
   "total_sales_amount",
-  "gross_margin"
+  "total_billed_amount",
+  "total_expense_claim"
  ],
  "fields": [
   {
@@ -25,14 +23,6 @@
    "in_list_view": 1,
    "label": "Task",
    "options": "Task",
-   "read_only": 1
-  },
-  {
-   "fieldname": "estimated_costing",
-   "fieldtype": "Currency",
-   "in_list_view": 1,
-   "label": "Estimated Costing",
-   "options": "Company:company:default_currency",
    "read_only": 1
   },
   {
@@ -52,17 +42,8 @@
    "read_only": 1
   },
   {
-   "fieldname": "total_consumed_material_cost",
-   "fieldtype": "Currency",
-   "in_list_view": 1,
-   "label": "Total Consumed Material Cost",
-   "options": "Company:company:default_currency",
-   "read_only": 1
-  },
-  {
    "fieldname": "total_expense_claim",
    "fieldtype": "Currency",
-   "in_list_view": 1,
    "label": "Total Expense Claim",
    "options": "Company:company:default_currency",
    "read_only": 1
@@ -70,7 +51,6 @@
   {
    "fieldname": "total_billable_amount",
    "fieldtype": "Currency",
-   "in_list_view": 1,
    "label": "Total Billable Amount",
    "options": "Company:company:default_currency",
    "read_only": 1
@@ -86,7 +66,7 @@
   {
    "fieldname": "total_sales_amount",
    "fieldtype": "Currency",
-   "in_list_view": 1,
+   "hidden": 1,
    "label": "Total Sales Amount",
    "options": "Company:company:default_currency",
    "read_only": 1
@@ -105,7 +85,7 @@
  "istable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-08 14:51:14.225992",
+ "modified": "2026-12-24 12:42:51.221981",
  "modified_by": "Administrator",
  "module": "Farben Quoting",
  "name": "Project Task Costing",

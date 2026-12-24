@@ -1,3 +1,4 @@
+# from erpnext.erpnext.manufacturing.doctype.bom_creator import material_cost
 import frappe
 from frappe.utils import flt
 from frappe.query_builder.functions import Sum
@@ -102,24 +103,24 @@ def update_project_task_costing(doc, method=None):
 	# 2. Purchase Cost (Purchase Invoice Item with `custom_task`)
 	purchase_map = get_grouped_sum("Purchase Invoice Item", "custom_task", "base_net_amount")
 
-	# 3. Consumed Material Cost (Stock Entry Detail with `custom_task` on Material Issue/Manufacture)
-	material_rows = frappe.db.sql(
-		"""
-		SELECT
-			sed.custom_task AS task,
-			SUM(sed.basic_amount) AS total
-		FROM `tabStock Entry Detail` sed
-		INNER JOIN `tabStock Entry` se ON se.name = sed.parent
-		WHERE se.docstatus = 1
-			AND se.purpose IN ('Material Issue', 'Material Consumption for Manufacture')
-			AND sed.project = %s
-			AND IFNULL(sed.custom_task, '') != ''
-		GROUP BY sed.custom_task
-		""",
-		(project.name,),
-		as_dict=True,
-	) if frappe.db.has_column("Stock Entry Detail", "custom_task") else []
-	material_map = {r.task: flt(r.total) for r in material_rows}
+	# # 3. Consumed Material Cost (Stock Entry Detail with `custom_task` on Material Issue/Manufacture)
+	# material_rows = frappe.db.sql(
+	# 	"""
+	# 	SELECT
+	# 		sed.custom_task AS task,
+	# 		SUM(sed.basic_amount) AS total
+	# 	FROM `tabStock Entry Detail` sed
+	# 	INNER JOIN `tabStock Entry` se ON se.name = sed.parent
+	# 	WHERE se.docstatus = 1
+	# 		AND se.purpose IN ('Material Issue', 'Material Consumption for Manufacture')
+	# 		AND sed.project = %s
+	# 		AND IFNULL(sed.custom_task, '') != ''
+	# 	GROUP BY sed.custom_task
+	# 	""",
+	# 	(project.name,),
+	# 	as_dict=True,
+	# ) if frappe.db.has_column("Stock Entry Detail", "custom_task") else []
+	# material_map = {r.task: flt(r.total) for r in material_rows}
 
 	# 4. Expense Claims (Expense Claim Detail if HRMS is installed and has `custom_task` or `task`)
 	expense_map = {}
@@ -141,12 +142,13 @@ def update_project_task_costing(doc, method=None):
 		costing_amt = flt(ts_map.get(task_id, {}).get("costing_amount"))
 		billable_amt = flt(ts_map.get(task_id, {}).get("billable_amount"))
 		purchase_cost = flt(purchase_map.get(task_id))
-		material_cost = flt(material_map.get(task_id))
+		# material_cost = flt(material_map.get(task_id))
 		expense_cost = flt(expense_map.get(task_id))
 		billed_amt = flt(billed_map.get(task_id))
 		sales_amt = flt(sales_map.get(task_id))
 
-		total_cost = costing_amt + purchase_cost + material_cost + expense_cost
+		# total_cost = costing_amt + purchase_cost + material_cost + expense_cost
+		total_cost = costing_amt + purchase_cost + expense_cost
 		gross_margin = billed_amt - total_cost
 
 		project.append(
@@ -156,7 +158,7 @@ def update_project_task_costing(doc, method=None):
 				"task_subject": t.subject,
 				"total_costing_amount": costing_amt,
 				"total_purchase_cost": purchase_cost,
-				"total_consumed_material_cost": material_cost,
+				# "total_consumed_material_cost": material_cost,
 				"total_expense_claim": expense_cost,
 				"total_billable_amount": billable_amt,
 				"total_billed_amount": billed_amt,
